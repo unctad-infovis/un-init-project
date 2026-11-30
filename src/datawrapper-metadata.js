@@ -160,6 +160,16 @@ export function assignPalette(seriesNames, { highlight, other } = {}) {
     if (colouredNames.length >= 5) {
       warnings.push(`${colouredNames.length} coloured series – the guidelines say aim for ${RECOMMENDED_MAX_SERIES}.`);
     }
+    // One single sequence now, regardless of series count or whether an
+    // Other series is also present – see SERIES_PALETTE's own doc comment
+    // (datawrapper-constants.js, 2026-11-30 note) for why: three separate
+    // real-chart corrections (1 series, 2 series, then 3 series on
+    // `8XD3d`) all pointed the same direction, UN_BLUE-first, so the
+    // palette itself was changed rather than special-casing each series
+    // count here. This file used to carry three separate branches for
+    // exactly this (single-series, Other-present, 2-series) – removed as
+    // redundant once the general sequence started with UN_BLUE/UN_YELLOW
+    // itself; check git history if the old per-count reasoning is needed.
     colouredNames.forEach((name, i) => {
       colorMap[name] = SERIES_PALETTE[i].hex;
     });
@@ -216,6 +226,22 @@ export function buildChartMetadata({ type, print, description, source, sourceUrl
   const base = buildBaseMetadata({ print });
   const palette = assignPalette(seriesNames, { highlight, other });
 
+  // `visualize.lines`' own key order (via buildLineStyles below) does NOT
+  // control a d3-lines chart's actual legend/rendering order – confirmed
+  // 2026-11-30 on a real chart (`0tyKZ`) whose "Other type of services"
+  // series kept the raw CSV's column position in both `visualize.lines`
+  // and `color-category.map` even after `isOtherSeriesName` was fixed to
+  // recognise it, while the chart's *displayed* order was something else
+  // entirely. The actual lever, found by diffing a chart the user had
+  // manually reordered in the editor: `metadata.data['column-order']`, a
+  // 0-indexed array into the raw CSV's own columns (column 0 is always
+  // the x-axis/category column). Only emitted for `d3-lines` – the other
+  // two supported types are single-series, so there's no series order to
+  // fix – and only when `assignPalette`'s own reordering (e.g. moving an
+  // "Other"-shaped series last) actually changed anything from the CSV's
+  // original column order.
+  const columnOrderChanged = type === 'd3-lines' && palette.orderedNames.some((name, i) => name !== seriesNames[i]);
+
   const metadata = {
     ...base.metadata,
     describe: {
@@ -229,6 +255,9 @@ export function buildChartMetadata({ type, print, description, source, sourceUrl
       'color-category': { map: palette.colorMap },
       ...(type === 'd3-lines' ? { lines: buildLineStyles(palette.orderedNames) } : {}),
     },
+    ...(columnOrderChanged
+      ? { data: { 'column-order': [0, ...palette.orderedNames.map((name) => seriesNames.indexOf(name) + 1)] } }
+      : {}),
   };
 
   return { theme: base.theme, language: base.language, metadata, palette };

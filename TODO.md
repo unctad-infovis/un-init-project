@@ -684,6 +684,18 @@ run for real and verified against `GET /v3/charts/{id}`.
       **Check any real precedent chart's actual `/data` export before
       assuming a new-to-this-tool chart type shares `column-chart`'s
       orientation** — it doesn't necessarily.
+      **Simpler fix found 2026-11-30** (building 5 Handbook of Statistics
+      2026 charts from raw UNCTADstat CSVs, folder `464892`): no need to
+      manually re-transpose and re-upload the CSV – the chart-type
+      picker's own "Chart type → *Hint: you can try
+      [transposing the data]*" link (shown whenever `grouped-column-chart`
+      renders with the wrong axis orientation) does the same row/column
+      swap directly in the editor. Confirmed correct afterward the same
+      way (visual check) on a real chart (`SSJED`, FDI inflows/outflows by
+      economy group) built via `create --type column-chart` then switched
+      to Grouped Columns in the UI. Faster than the CLI-side transpose-
+      and-recreate workflow above when you're already in the browser doing
+      the final visual check anyway.
 - [ ] **`multiple-columns`' `color-category` map didn't visibly change
       anything** – found alongside the above, same session, building a
       third chart (`d0yVo`, Gaza/West Bank productive sectors as % of
@@ -1108,6 +1120,229 @@ run for real and verified against `GET /v3/charts/{id}`.
       (it turned out all ten country names in the Figure 13 chart were
       already correct) – added a line to the checklist flagging this as a
       separate step, not something the other fixes surface on their own.
+
+- [x] **Five Handbook of Statistics 2026 charts built from raw UNCTADstat
+      CSVs, not from existing print charts** – 2026-11-30, folder `464892`
+      ("2026 – Handbook of Statistics"). Brief was a `.docx` publication
+      page (`HBS2026_PublicationPage.docx`) with no "Suggested graph"
+      title/description blocks and no source chart ids – instead, 5 Word
+      comments (by Sonia Blachier) anchored to empty placeholder
+      paragraphs after each relevant finding, each giving an UNCTADstat
+      Data Insights "Online version" link plus a direct CSV download URL.
+      **The "Online version" link is not a template to copy** – checked
+      all 5 live insight pages and in 3 of 5 cases the online page showed a
+      *different* visualization of a related but distinct dataset (e.g.
+      comment 1's linked page was a bilateral-flows chord diagram, while
+      its paired CSV was a simple North-North/North-South/South-South
+      time series) – used the link only as `describe['source-url']`
+      citation, and built the actual chart from the CSV + the brief's own
+      prose, per the standing "brief's wording is authoritative" rule,
+      extended here to also cover the UNCTADstat insight page's prose
+      findings when the brief itself gives no exact title/description.
+      Chart ids: `f2hY9` (world merchandise exports, with a 2026 nowcast),
+      `8XD3d` (North/South trade flows), `SSJED` (FDI inflows/outflows by
+      region – see the `grouped-column-chart` orientation fix above),
+      `0tyKZ` (digitally-deliverable-services index), `DfGlT`
+      (biodiversity-export dependence by economy group). All left
+      **unpublished**, per the standing "never publish without being
+      asked" rule – this was a build-only run.
+      **`check`'s "sums to ~100%" donut heuristic produced a real false
+      positive** on `DfGlT`'s data (5 *independent* economy-group
+      percentages that happen to sum to ~103 by coincidence, not slices of
+      one whole) – built as `d3-bars` instead, by inspecting what the
+      numbers actually meant rather than trusting the automated
+      recommendation at face value.
+      **A genuine nowcast/nowcast-boundary chart** (`f2hY9`, 2010–2025
+      actual + a 2026 UNCTAD nowcast point) has no supported per-segment
+      dash in this tool's `d3-lines` metadata builder (`buildLineStyles`
+      dashes the whole series or nothing) – first handled with the
+      benchmark-annotation pattern (a dashed vertical `range-annotations`
+      line at the actual/nowcast boundary plus a `text-annotations` label),
+      added by hand in the browser's Annotate tab rather than guessing the
+      date-axis JSON encoding blind. **The user then replaced this with a
+      clearer technique** (2026-11-30, same chart): a shaded `type:
+      'Range'` highlight spanning the whole forecast period plus a plain
+      `"Nowcast"` text label, and dropped the subtitle's now-redundant
+      `"(2026 nowcast)"` parenthetical since the band + label + notes
+      sentence already say it – see the new "Marking a forecast/nowcast
+      period" section in `good-practices-2026-11-review.md`. Explicitly
+      flagged by the user as a technique, not a template – the exact date
+      range and label wording are per-chart calls. Also caught: my own
+      first-pass notes text said "dotted segment", describing the
+      annotation's own rendering rather than the data – the data line
+      itself was never dotted, only the (now-removed) boundary marker was.
+
+- [x] **`assignPalette()`'s single-series default was wrong since the
+      2026-11-26 theme-order reorder** – fixed 2026-11-30, caught by the
+      user on `f2hY9` (the merchandise-exports nowcast chart above): a
+      lone, un-highlighted series was getting `SERIES_PALETTE[0]`
+      (UN dark blue, since that reorder made dark blue the multi-series
+      slot 1), instead of UN blue, the real convention for a single series
+      (confirmed against a real published chart, `vAsdn`). Fixed in
+      `src/datawrapper-metadata.js`: `colouredNames.length === 1` now
+      assigns `UN_BLUE` directly rather than indexing into
+      `SERIES_PALETTE`. Also fixed on `f2hY9` itself via `patchMetadata`
+      (`color-category.map`), and documented in `good-practices-2026-11-
+      review.md` and the portable AI guide's Palette section so this
+      doesn't need rediscovering per-chart.
+      **Same turn**: the dollar-wording rule ("millions of dollars", never
+      "US$"/"$") was confirmed to also apply to chart **titles**, not just
+      description/subtitle prose – `SKILL.md`'s bullet only said
+      description/subtitle; fixed on `f2hY9`'s title
+      (`"...exceed $30 trillion..."` → `"...exceed 30 trillion
+      dollars..."`) and the bullet reworded to say so explicitly.
+
+- [x] **`DfGlT` (biodiversity-export-share chart) manually corrected by the
+      user, 2026-11-30, four changes** – all reviewed and confirmed
+      correct in the editor, three recorded as general findings (fourth
+      explicitly flagged by the user as chart-specific, not a rule):
+      (1) switched chart type `d3-bars` → Columns, since 5 short-labelled
+      categories read better vertically than as horizontal bars;
+      (2) reordered the subtitle so the date range is the last element,
+      not buried mid-sentence before the unit word ("percentage");
+      (3) re-enabled vertical-axis label position "Inside" (reset when the
+      type switch moved the measure axis from `d3-bars`' x-axis to
+      Columns' y-axis – `buildBaseMetadata()`'s `y-grid-labels: inside`
+      only ever applied to the original axis) **and** set Number format to
+      `0%` explicitly on both the axis and the value labels (it does not
+      follow automatically from the underlying values being percentages –
+      defaulted to a bare `0` until set by hand); (4) enabled
+      always-visible value labels – explicitly **not** generalized by the
+      user to every chart, only reasonable here because 5 short labels
+      don't overflow. All four written into `good-practices-2026-11-
+      review.md` (the "value-label-visibility: always" bullet gained an
+      overflow caveat; new bullets for the vertical-vs-horizontal choice,
+      the type-switch-resets-settings gotcha, and the percentage-format
+      rule) and the subtitle-ordering rule into `SKILL.md`.
+
+- [x] **`0tyKZ` (digitally-deliverable-services chart) review, 2026-11-30 –
+      found and fixed two real code gaps, not just chart-specific edits.**
+      The user had manually fixed: brackets removed from `"(2015=100)"` in
+      the subtitle, the date range `2015–2025` added to the subtitle (it
+      was missing entirely), and the 3-series colours/legend order
+      (`Merchandise`/`Digitally deliverable services` → UN blue/UN yellow,
+      `Other type of services` → grey and moved last). The first two are
+      wording fixes (written into `SKILL.md`). The colour/order fix
+      exposed two real bugs in `src/datawrapper-metadata.js` and
+      `src/datawrapper-constants.js`:
+      1. **`isOtherSeriesName()`'s patterns all missed "Other type of
+         services"** – it's not bare "Other"/"Others", doesn't start with
+         "All other", isn't "Rest of world". Added a new `/^other\s/i`
+         shape (a leading "Other " followed by more words) alongside the
+         existing ones.
+      2. **`visualize.lines`'s key order (what `buildLineStyles` builds
+         from `assignPalette`'s `orderedNames`) does not control a
+         d3-lines chart's actual legend/rendering order** – verified by
+         fetching the chart's real metadata both before and after the
+         user's manual fix: `visualize.lines` and `color-category.map`
+         kept the raw CSV's own column order throughout, completely
+         unrelated to the displayed order. The real lever, found by
+         diffing the user's manually-fixed chart against the API:
+         `metadata.data['column-order']`, a 0-indexed array into the raw
+         CSV's columns (column 0 is always the x-axis/category column) –
+         e.g. `[0,1,3,2]` for a 4-column CSV where the 3rd and 4th columns
+         should swap display order. Nothing in this codebase had ever set
+         this field. `buildChartMetadata()` now emits it for `d3-lines`
+         whenever `assignPalette`'s own reordering (moving an
+         Other-shaped series last) actually changes anything from the raw
+         CSV's column order – verified it reproduces the user's exact
+         manual fix (`[0,1,3,2]`) from the same 3-series input.
+      **A third, directly-confirmed colour finding**: when a genuine Other
+      series is present and removed from consideration, the *remaining*
+      "real" series reset to UN_BLUE-first (then UN_YELLOW), not
+      `SERIES_PALETTE`'s own theme-matching dark-blue-first sequence – the
+      same reset the single-series case already gets. New
+      `WITH_OTHER_PALETTE` constant + a new branch in `assignPalette()`,
+      scoped specifically to "an Other series is present" (at the time,
+      `SSJED` – 2 plain series, no Other – still used the theme-order
+      dark-blue+blue, and the question of whether the *general*
+      2-plain-series case should also change was left open).
+      **Resolved same day**: the user then corrected `SSJED` itself too
+      ("two blues" → UN blue/UN yellow) – the third real case pointing away
+      from the Nov 26 theme-order default. `assignPalette()` now has a
+      dedicated `colouredNames.length === 2` branch (no highlight, no
+      Other) assigning `UN_BLUE`/`UN_YELLOW` directly, matching this file's
+      existing year-pair/country-group 2-way blue/yellow convention.
+      **Still not extended to 3+ plain series** – no real-chart evidence
+      yet that the theme-order sequence is wrong there; flag if that comes
+      up.
+
+- [x] **Resolved for real, 2026-11-30, same session: the 2026-11-26
+      theme-matching `SERIES_PALETTE` order is retired entirely.** A third
+      correction, on a 3-series chart (`8XD3d`, North-North/Between North
+      and South/South-South): the user explicitly gave the general rule
+      rather than leaving a third special case to be found – default
+      sequence is now UN blue, UN yellow, UN dark blue, UN dark yellow,
+      purple, green, with **light blue demoted to a last-resort 7th slot**
+      ("usually avoid" it, not "never use" it – it reads poorly against
+      this theme's own light-blue chart background, a contrast problem,
+      not a sequencing one). `SERIES_PALETTE` in
+      `src/datawrapper-constants.js` carries this order directly now.
+      **Simplified `assignPalette()`** in `src/datawrapper-metadata.js` as
+      part of this – removed the three separate special-case branches
+      added over the last two entries above (single-series, Other-present,
+      2-series) since they're now redundant: the general sequence already
+      starts `UN_BLUE → UN_YELLOW`, so one plain `forEach` over
+      `SERIES_PALETTE` handles every case. `WITH_OTHER_PALETTE` (added two
+      entries ago) is deleted, no longer needed. Verified against every
+      real chart this thread has touched (1/2/3/5/7-series, Other-present,
+      highlight, bare "Other") – all reproduce the expected colours, 8-series
+      still correctly errors.
+      **Deliberately NOT auto-applied to `8XD3d` itself**: the user is
+      hand-assigning this one semantically (North-North = UN blue as the
+      "developed" side, South-South = UN yellow as the "developing" side,
+      "Between North and South" = UN dark blue for the literal in-between
+      group) rather than by CSV column order, and said directly this
+      semantic mapping is chart-specific, not a general rule to encode.
+
+- [x] **A versioned Datawrapper embed URL (`.../<id>/<version>/`) is NOT a
+      permanently-frozen snapshot – it's eventually-consistent, not
+      immutable.** Corrected 2026-11-30 after initially misreading this as
+      a lasting bug (see the superseded version of this entry in git
+      history if needed). Context: all 5 HBS2026 charts had already been
+      published and logged into Drupal's Datawrapper media directory
+      using the exact `publicUrl` the Publish & Embed page shows
+      (`.../<id>/2/`). A colleague (Tim Sullivan) then sent back suggested
+      title edits for all 5 via tracked changes in the publication-page
+      docx (`graph title:` lines anchored to the same comment ids Sonia's
+      brief had used for each chart's source link –
+      `HBS2026_PublicationPage_TS.docx`). Applying those (title-only
+      patches, `describe` spread-and-preserved, verified unchanged) and
+      republishing each chart (all bumped to version 3), then immediately
+      `curl`ing the *old* logged URL (`.../<id>/2/`), still served the
+      stale pre-edit title – confirmed on `f2hY9` and `8XD3d` – which
+      looked like a real, lasting problem (the user caught this
+      conclusion as likely wrong before it was acted on). **Re-tested the
+      same URL about 25 minutes later and it now redirects to `/3/`
+      (the same `window.location.href` + meta-refresh page the bare,
+      unversioned URL always returns)** – so the old version path does
+      eventually start forwarding to the current one, just not instantly;
+      this looks like an edge/CDN convergence delay (observed window:
+      stale within ~2 minutes of republish, converged by ~25 minutes),
+      not a permanent divergence. **Practical upshot**: the already-logged
+      Drupal media entries do not need fixing – they self-correct within
+      some window after a republish. The bare unversioned URL
+      (`.../<id>/`) still reflects the latest version immediately with no
+      lag, so it remains the better one to log going forward (see
+      `SKILL.md`'s Drupal-logging section) for anything where an
+      immediate correction matters (e.g. embargoed material fixed right
+      before publication) – but treat the versioned URL as "eventually
+      correct", not "permanently stale", if it's already what's logged
+      somewhere.
+      Final titles applied (all verified via `GET /v3/charts/{id}` and a
+      post-republish screenshot): `f2hY9` → "Global merchandise exports
+      set to exceed 30 trillion dollars in 2026" (Tim's wording used
+      "$30 trillion" – kept as "30 trillion dollars" per the already-
+      standing no-$-sign rule, not applied to the live chart verbatim);
+      `8XD3d` → "South-South trade's share of global merchandise exports
+      has more than doubled since 2000"; `SSJED` → "Foreign investment
+      inflows are highest in developing economies, particularly in Asia"
+      (verified against the real chart data before applying – developing
+      economies' inflows, 900.8, do exceed developed economies', 723.5,
+      and Asia's 644.0 is clearly the largest share within developing);
+      `0tyKZ` → "Digitally deliverable services have outpaced other
+      exports"; `DfGlT` → "Least developed countries rely most heavily on
+      biodiversity-based exports".
 
 ### Needs verification against a real API call
 

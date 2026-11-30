@@ -113,27 +113,31 @@ spread its full current `describe`/`annotate` object before patching either one.
 
 ## Palette
 
-Confirmed live against the `unctad` theme itself (`GET /v3/themes/unctad?extend=true`
-→ `data.colors.groups[0].colors[1]`), 2026-11-26 — this repo's tooling deliberately
-matches the theme's own order rather than an earlier, different documented order:
+A theme-matching order (dark-blue-first) was tried 2026-11-26, then superseded
+2026-11-30 after three separate real corrections in one review session (a 1-series,
+then a 2-series, then a 3-series chart all moved back toward UN-blue-first) — light
+blue in particular reads poorly against this theme's own light-blue chart background,
+so it's now a last-resort colour rather than an early one:
 
-**Default sequence for ordinary series, assigned strictly in this order:**
+**Default sequence for ordinary series, assigned strictly in this order, regardless of
+series count or whether a separate Other series is also on the same chart:**
 
 | Slot | Name | Hex |
 |---|---|---|
-| 1 | UN dark blue | `#004987` |
-| 2 | UN blue | `#009EDB` |
-| 3 | light blue | `#C5DFEF` |
-| 4 | UN yellow | `#FBAF17` |
-| 5 | warm grey | `#AEA29A` |
-| 6 | purple | `#A05FB4` |
-| 7 | green | `#72BF44` |
+| 1 | UN blue | `#009EDB` |
+| 2 | UN yellow | `#FBAF17` |
+| 3 | UN dark blue | `#004987` |
+| 4 | UN dark yellow | `#B06E2A` |
+| 5 | purple | `#A05FB4` |
+| 6 | green | `#72BF44` |
+| 7 | light blue | `#C5DFEF` |
 
 - **More than 7 coloured series → stop and suggest grouping the tail ("Other") or
   splitting into two charts.** 5–7 is already a lot — four is the recommended target
   for readability.
 - A series named `Other`/`Others`/`Rest of world`/`All other …` (case-insensitive)
-  always gets warm grey `#AEA29A` and moves last, regardless of CSV order.
+  always gets warm grey `#AEA29A` and moves last, regardless of CSV order — warm grey
+  is reserved for this, never part of the ordinary sequence above.
 - **Red `#ED1847` is never assigned to a series automatically** — highlighting/
   annotation lines only.
 - **Pale grey `#DED9D5`** is for muting non-focus series, e.g. "highlight one series in
@@ -168,10 +172,12 @@ Don't stack more than one highlight mechanism on the same series for the same re
 e.g. a bar already coloured + bold-labelled to call it out doesn't also need its value
 label text coloured to match; that's a third, redundant signal.
 
-In prose (title/description/notes), spell dollar amounts out as "dollars", never "US$"
-or "US dollars" — UN convention already assumes a bare dollar figure is in US dollars.
-Only name the currency explicitly when genuinely ambiguous (e.g. another currency is
-also shown).
+In prose (title/description/notes), spell dollar amounts out as "dollars", never a "$"
+sign, "US$" or "US dollars" — UN convention already assumes a bare dollar figure is in
+US dollars. A title's own space constraint is not an exception (confirmed on a real
+chart: "...to exceed $30 trillion in 2026" corrected to "...to exceed 30 trillion
+dollars in 2026"). Only name the currency explicitly when genuinely ambiguous (e.g.
+another currency is also shown).
 
 `color-category.map` alone isn't enough to show distinct colours — `metadata.visualize['color-by-column']`
 must also be set to `true`, or the chart silently stays monochrome.

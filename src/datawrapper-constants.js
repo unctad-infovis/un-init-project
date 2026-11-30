@@ -9,15 +9,27 @@
 // match the live `unctad` theme's own categorical colour list
 // (`GET /v3/themes/unctad?extend=true` -> data.colors.groups[0].colors[1]:
 // #004987, #009EDB, #C5DFEF, #FBAF17, #AEA29A, #A05FB4, #72BF44) rather than
-// the other way around – an explicit user decision, even though this means
-// the generic default order no longer matches some earlier written
-// guidance (and the theme has no slot at all for #B06E2A/#DED9D5). The
+// the other way around – an explicit user decision. The
 // named colour constants below (UN_BLUE, UN_DARK_YELLOW, etc.) are literal
 // hex values, not array-index lookups into SERIES_PALETTE – this matters
 // because resolveCountryGroupColors/resolveYearPairColors below depend on
 // exact named colours (e.g. LDCs = UN_DARK_YELLOW = #B06E2A, a colour the
 // theme's own categorical list doesn't carry) that must never silently
 // shift just because the generic palette order changed.
+//
+// 2026-11-30: that theme-matching order is superseded. Three separate real
+// corrections in one review session (a single-series chart, a 2-series
+// chart, then a 3-series chart) all moved away from the theme's own
+// dark-blue-first sequence back toward UN_BLUE-first – seeing the pattern
+// across all three, the user then gave the general rule directly rather
+// than leaving it to keep being rediscovered chart by chart: the default
+// sequence is UN blue, UN yellow, UN dark blue, UN dark yellow, purple,
+// green – explicitly **excluding light blue from its earlier position**,
+// since light blue reads poorly against this theme's own light-blue chart
+// background (low contrast, not a line/bar colour choice problem as such).
+// Light blue is demoted to a last-resort 7th slot rather than dropped
+// outright – "usually try to avoid" it, not "never use" it, so it still
+// covers the rare 7-series chart rather than leaving that case uncovered.
 
 export const DEFAULT_ORGANIZATION_ID = 'unctad';
 // Confirmed by the user against a real folder URL
@@ -79,18 +91,21 @@ export const PALE_GREY = '#DED9D5'; // background/context series, not what the t
 // Reserved for highlighting/annotation lines only – never assigned to a series automatically.
 export const RESERVED_RED = '#ED1847';
 
-// Assigned to ordinary (non-country-group) series strictly in this order.
-// Matches the live `unctad` theme's own default categorical colour list –
-// see the 2026-11-26 note above for why this is the theme's order rather
-// than the earlier documented UN-blue-first order.
+// Assigned to ordinary (non-country-group, non-Other) series strictly in
+// this order, regardless of series count or whether a separate Other
+// series is also present on the same chart – see the 2026-11-30 note
+// above. Light blue is last, a deliberately de-prioritised fallback for a
+// rare 7th series, not a colour to reach for early. Warm grey is excluded
+// entirely – it's reserved for an actual Other/residual series
+// (`isOtherSeriesName`), never an ordinary one.
 export const SERIES_PALETTE = [
-  { name: 'UN dark blue', hex: UN_DARK_BLUE },
   { name: 'UN blue', hex: UN_BLUE },
-  { name: 'light blue', hex: LIGHT_BLUE },
   { name: 'UN yellow', hex: UN_YELLOW },
-  { name: 'warm grey', hex: WARM_GREY },
+  { name: 'UN dark blue', hex: UN_DARK_BLUE },
+  { name: 'UN dark yellow', hex: UN_DARK_YELLOW },
   { name: 'purple', hex: PURPLE },
   { name: 'green', hex: GREEN },
+  { name: 'light blue', hex: LIGHT_BLUE },
 ];
 
 export const MAX_COLOURED_SERIES = 7;
@@ -205,10 +220,21 @@ export const LINE_WIDTH_THICKEST = 'style2';
  * Case-insensitive match for a series that should be auto-assigned
  * WARM_GREY and moved to the end of the colour order, regardless of its
  * position in the CSV – "Other", "Others", "Rest of world", "All other …".
+ * Also matches a leading "Other <noun>" residual-category shape (e.g.
+ * "Other type of services", "Other products") – confirmed 2026-11-30: a
+ * real 3-series chart (`0tyKZ`, world exports by category) had a series
+ * literally named "Other type of services" that this function's original,
+ * narrower patterns all missed (it isn't bare "Other"/"Others", doesn't
+ * start with "All other", and isn't "Rest of world"), so it kept its CSV
+ * column order and default sequential colour instead of being moved last
+ * and recoloured grey – caught and fixed by hand by the user. `/^other\s/i`
+ * (a literal space after "Other", not just a word-boundary) deliberately
+ * doesn't overlap the bare "Other"/"Others" case above, which has no
+ * trailing word at all.
  */
 export function isOtherSeriesName(name) {
   const trimmed = name.trim();
-  return /^others?$/i.test(trimmed) || /^rest of world$/i.test(trimmed) || /^all other\b/i.test(trimmed);
+  return /^others?$/i.test(trimmed) || /^rest of world$/i.test(trimmed) || /^all other\b/i.test(trimmed) || /^other\s/i.test(trimmed);
 }
 
 // The four shapes a source line must match. "based on" = reproduced as

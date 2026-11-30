@@ -326,16 +326,39 @@ workflow manually:
   This does **not** apply to a genuine citation parenthetical like
   `"UN Trade and Development (UNCTAD)"` or a year `"(2025)"` in the source
   line — only to unit/measure shorthand written as a bracketed aside.
-- **Dollar amounts in prose: spell out "dollars", never "US$" or "US
-  dollars"** — confirmed with the user 2026-11-27: there's room in a
-  description/subtitle to spell the unit out (`"US$ million"` →
+  **Also applies to an index-base aside like `"(2015=100)"`** — confirmed
+  with the user 2026-11-30 on a real chart (`0tyKZ`): reworded to
+  `"...indices 2015=100, 2015–2025"`, no parentheses, same principle as
+  the unit-abbreviation case — don't reach for brackets when the text
+  reads fine without them.
+- **Every subtitle/description states the date/period the chart covers —
+  this was missed entirely on one real chart** (`0tyKZ`, confirmed
+  2026-11-30: the first-pass subtitle had no date range at all until the
+  user added `", 2015–2025"`). Don't treat the date range as optional or
+  as something only some charts need — check every subtitle has one, and
+  per the rule above, put it last.
+- **Dollar amounts in prose: spell out "dollars", never a "$" sign, "US$"
+  or "US dollars"** — confirmed with the user 2026-11-27: there's room in
+  a description/subtitle to spell the unit out (`"US$ million"` →
   `"millions of dollars"`), and UN convention already assumes a bare
   dollar figure is in US dollars, so spelling out "US" too is redundant.
-  **Only name the currency explicitly ("US dollars") when it's genuinely
-  ambiguous** — e.g. the chart also shows another currency, or the figure
-  could otherwise be misread as a different one. This is the same
+  **Applies to the chart title too, not just the description/subtitle** —
+  confirmed again 2026-11-30 on a real chart (`f2hY9`): a title read
+  `"...to exceed $30 trillion in 2026"`, corrected to `"...to exceed 30
+  trillion dollars in 2026"`. Don't assume a title's own space constraint
+  is an exception to this rule — ask or just spell it out. **Only name the
+  currency explicitly ("US dollars") when it's genuinely ambiguous** —
+  e.g. the chart also shows another currency, or the figure could
+  otherwise be misread as a different one. This is the same
   bracketed-unit-abbreviation principle as the bullet above, just for the
   one unit common enough to call out by name.
+- **A date/period range belongs at the end of the subtitle/description, not
+  in the middle of it** — confirmed with the user 2026-11-30 on a real
+  chart (`DfGlT`): `"...by economy group, average 2015–2024, percentage"`
+  was reordered to `"...by economy group, percentage, average
+  2015–2024"`. The date range is the last thing a reader's eye should hit,
+  after the unit/measure — don't bury it mid-sentence ahead of other
+  descriptive clauses.
 - **Never double up on highlighting the same thing** — confirmed
   2026-11-27 on a real chart: a bar already singled out by colour (e.g.
   one country's bar in UN yellow against a field of UN blue, with its
@@ -536,9 +559,21 @@ any other folder.
    "Just a moment…" interstitial as other unctad.org pages — wait a few
    seconds, it clears on its own, same as documented in `/upload-
    documents`).
-2. **Datawrapper URL** field: paste the exact `publicUrl` from the publish
-   step (`https://datawrapper.dwcdn.net/<id>/<version>/`) — the form's own
-   placeholder example shows the required shape.
+2. **Datawrapper URL** field: prefer the **bare, unversioned** URL —
+   `https://datawrapper.dwcdn.net/<id>/` (no trailing version number) —
+   over the exact `publicUrl` the publish step reports
+   (`.../<id>/<version>/`), though the form's own placeholder shows the
+   versioned shape. **Confirmed 2026-11-30**: the bare URL always serves
+   an HTML redirect (`window.location.href=".../<id>/<newVersion>/"` + a
+   meta-refresh) to whichever version is *currently* published — no lag.
+   A versioned URL eventually converges to the same thing after a later
+   republish (confirmed: still served the old content ~2 minutes after a
+   republish, but had started redirecting to the new version by ~25
+   minutes later) — it is **not** a permanently-frozen snapshot, just
+   slower to catch up, apparently via some CDN/edge propagation delay.
+   So an already-logged versioned URL isn't broken, it just lags briefly
+   after an edit — but there's no reason to accept that lag when the bare
+   URL is simpler and immediate, so default to it for any new entry.
 3. **Directory**: select "Datawrapper" (its taxonomy term id was `1696` on
    2026-09-03 — confirm via the dropdown's own options rather than
    hardcoding the id, since term ids aren't guaranteed stable across
