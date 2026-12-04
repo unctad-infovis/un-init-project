@@ -1,0 +1,65 @@
+.app {
+  div.container_rolling_number_stat {
+    background: var(--un-color-blue-lightest);
+    border-radius: 18px;
+    box-sizing: border-box;
+    /* Sizes the value text off this tile's own rendered width (see .value) rather than
+       the viewport, since the page this embeds into (Drupal) caps its content column at
+       fixed widths that don't scale with the viewport — ported from StatsStrip.css, where
+       a vw-based font-size badly overflowed whenever a host breakpoint pinned the real
+       column narrower than assumed. */
+    container-type: inline-size;
+    opacity: 0;
+    padding: 22px 28px;
+    position: relative;
+    text-align: center;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    &.is_inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    &::before {
+      background-color: var(--un-color-blue);
+      content: '';
+      display: block;
+      height: 70px;
+      mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='70 105 230 215'><path d='M76.3,317.4l107.9-106.4-107-102.2h92.2s117.8,102.3,117.8,102.3l-110,106.4h-100.9v-.1Z'/></svg>") no-repeat center / contain;
+      -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='70 105 230 215'><path d='M76.3,317.4l107.9-106.4-107-102.2h92.2s117.8,102.3,117.8,102.3l-110,106.4h-100.9v-.1Z'/></svg>") no-repeat center / contain;
+      opacity: 0.1;
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      width: 70px;
+    }
+    &.no_arrow::before {
+      display: none;
+    }
+    .label {
+      color: #000;
+      font-size: var(--un-font-size-xxs);
+      font-weight: var(--un-font-weight-bold);
+      letter-spacing: 0.04em;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .value {
+      color: var(--un-color-blue-text-dark);
+      font-size: clamp(var(--un-font-size-xxl), 20cqw, var(--un-font-size-xxxxl));
+      font-weight: var(--un-font-weight-boldest);
+      line-height: 1;
+      margin: 0 0 8px;
+    }
+    .visually_hidden {
+      clip: rect(0 0 0 0);
+      height: 1px;
+      overflow: hidden;
+      position: absolute;
+      white-space: nowrap;
+      width: 1px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+}
