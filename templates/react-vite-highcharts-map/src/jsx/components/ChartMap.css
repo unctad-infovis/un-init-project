@@ -5,7 +5,9 @@
     max-width: 800px;
     padding: 20px;
     button {
-      cursor: default !important;
+      && {
+        cursor: default;
+      }
     }
     .map_tooltip {
       text-align: left;

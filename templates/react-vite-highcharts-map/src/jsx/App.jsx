@@ -9,11 +9,10 @@ import Article from '../Article.mdx';
 // import ProgressBar from '@unctad-infovis/general-tools/components/ProgressBar.jsx';
 // import Quote from '@unctad-infovis/general-tools/components/Quote.jsx';
 
-// Map
-import ChartMap from './components/ChartMap.jsx';
-
 // Helpers.
 import LoadFile from '@unctad-infovis/general-tools/helpers/LoadFile.js';
+// Map
+import ChartMap from './components/ChartMap.jsx';
 
 import '@unctad-infovis/general-tools/styles/styles.css';
 

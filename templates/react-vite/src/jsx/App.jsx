@@ -63,15 +63,9 @@ const App = ({ meta }) => {
 
   window.appRef = appRef;
 
+  // Theme overrides: add style={{ '--main-color': 'var(--un-color-green-dark)', '--secondary-color': 'var(--un-color-green-text)' }} to the .app div below.
   return (
-    <div
-      className="app"
-      style={{
-        // '--main-color': 'var(--un-color-green-dark)',
-        // '--secondary-color': 'var(--un-color-green-text)'
-      }}
-      ref={appRef}
-    >
+    <div className="app" ref={appRef}>
       <Article components={components} meta={meta} />
     </div>
   );
